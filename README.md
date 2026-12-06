@@ -117,6 +117,21 @@ Running `risk_pipeline.cli score` on `data/sample_inference.csv` produces `artif
 | 52000 | 0.48 | 0.62 | 2 | part_time | 0.8296 | 82.96 | 1 | High | False | 0.5265 |
 | 38000 | 0.92 | 0.96 | 9 | unemployed | 0.9962 | 99.62 | 1 | Critical | False | 0.3754 |
 
+### Interactive Dashboard (Playwright Screenshots)
+
+Captured from `artifacts/report/risk_pipeline_report.html` (and served at `/` via `risk_pipeline.server`) in headless Chromium using Playwright:
+
+| Dashboard Overview & KPIs | Diagnostics & Scored Records |
+| :---: | :---: |
+| ![Dashboard Overview](docs/screenshots/dashboard_hero.png) | ![Dashboard Details](docs/screenshots/dashboard_details.png) |
+
+<details>
+<summary>View Full-Page Dashboard Screenshot</summary>
+
+![Full Dashboard](docs/screenshots/dashboard_full.png)
+
+</details>
+
 ### Test Suite Output
 ```text
 ============================= test session starts =============================
