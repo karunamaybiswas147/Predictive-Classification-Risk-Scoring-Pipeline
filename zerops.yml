@@ -1,0 +1,27 @@
+zerops:
+  - setup: riskapp
+    build:
+      base: python@3.12
+      prepareCommands:
+        - python3 -m pip install --upgrade pip
+      buildCommands:
+        - python3 -m pip install --no-cache-dir numpy pandas scikit-learn matplotlib pyyaml joblib
+        - python3 -m pip install --no-cache-dir -e "./risk scoring pipeline code" --no-build-isolation --no-deps
+        - cd "risk scoring pipeline code" && python3 -m risk_pipeline.cli train --config configs/pipeline_config.yaml
+      deployFiles:
+        - risk scoring pipeline code/src
+        - risk scoring pipeline code/artifacts
+        - risk scoring pipeline code/configs
+        - risk scoring pipeline code/data
+        - risk scoring pipeline code/pyproject.toml
+      cache:
+        - ~/.cache/pip
+    run:
+      base: python@3.12
+      prepareCommands:
+        - python3 -m pip install --no-cache-dir numpy pandas scikit-learn matplotlib pyyaml joblib
+        - python3 -m pip install --no-cache-dir -e "./risk scoring pipeline code" --no-build-isolation --no-deps
+      ports:
+        - port: 8000
+          httpSupport: true
+      start: python3 -m risk_pipeline.server --host 0.0.0.0 --port 8000
