@@ -1,0 +1,35 @@
+project:
+  name: "Predictive Classification & Risk Scoring Pipeline"
+  random_state: 42
+  artifacts_dir: "artifacts"
+
+dataset:
+  source: "synthetic_credit_risk"   # Options: "synthetic_credit_risk" | "csv"
+  csv_path: ""
+  target_column: "is_high_risk"
+  n_samples: 3000
+  minority_ratio: 0.08
+  anomaly_ratio: 0.04
+  missing_rate: 0.02
+
+split:
+  test_size: 0.20
+
+preprocessing:
+  scaler: "standard"                # Options: "standard" | "robust"
+
+dbscan:
+  eps: 2.35
+  min_samples: 10
+  eps_candidates: [1.8, 2.1, 2.35, 2.7, 3.1]
+  min_samples_candidates: [6, 10, 14]
+
+training:
+  cv_folds: 5
+  primary_metric: "pr_auc"          # Options: "f1" | "roc_auc" | "pr_auc"
+  n_jobs: 1
+
+evaluation:
+  threshold_min: 0.05
+  threshold_max: 0.95
+  threshold_steps: 91

@@ -1,0 +1,406 @@
+{
+  "project": "Predictive Classification & Risk Scoring Pipeline",
+  "dataset": {
+    "n_rows": 3000,
+    "n_features": 10,
+    "target_column": "is_high_risk",
+    "positive_count": 247,
+    "negative_count": 2753,
+    "positive_rate": 0.08233333333333333,
+    "imbalance_ratio": 11.145748987854251,
+    "numeric_columns": [
+      "annual_income",
+      "debt_to_income",
+      "credit_utilization",
+      "account_age_months",
+      "num_late_payments",
+      "transaction_velocity_7d",
+      "loan_amount",
+      "savings_balance"
+    ],
+    "categorical_columns": [
+      "employment_status",
+      "home_ownership"
+    ],
+    "missing_counts": {
+      "annual_income": 61,
+      "credit_utilization": 56,
+      "savings_balance": 65,
+      "employment_status": 68
+    }
+  },
+  "split": {
+    "train_rows": 2400,
+    "test_rows": 600,
+    "train_positive_rate": 0.0825,
+    "test_positive_rate": 0.0817
+  },
+  "dbscan": {
+    "configured_eps": 2.35,
+    "configured_min_samples": 10,
+    "suggested_eps_p95": 2.4308,
+    "train_summary": {
+      "n_samples": 2400,
+      "n_clusters": 3,
+      "anomaly_count": 49,
+      "anomaly_ratio": 0.0204,
+      "baseline_risk_rate": 0.0825,
+      "risk_rate_in_anomalies": 0.6122,
+      "risk_rate_in_inliers": 0.0715,
+      "anomaly_risk_enrichment": 7.42,
+      "unsupervised_risk_capture_rate": 0.1515
+    },
+    "test_summary": {
+      "n_samples": 600,
+      "n_clusters": 3,
+      "anomaly_count": 21,
+      "anomaly_ratio": 0.035,
+      "baseline_risk_rate": 0.0817,
+      "risk_rate_in_anomalies": 0.6667,
+      "risk_rate_in_inliers": 0.0604,
+      "anomaly_risk_enrichment": 8.16,
+      "unsupervised_risk_capture_rate": 0.2857
+    }
+  },
+  "champion": "Logistic Regression + DBSCAN",
+  "models": [
+    {
+      "name": "Logistic Regression (Baseline)",
+      "family": "LogisticRegression",
+      "uses_dbscan": false,
+      "is_champion": false,
+      "best_params": {
+        "clf__C": 0.05,
+        "clf__class_weight": "balanced"
+      },
+      "cv_metrics": {
+        "cv_f1_mean": 0.4073,
+        "cv_f1_std": 0.0188,
+        "cv_roc_auc_mean": 0.8686,
+        "cv_roc_auc_std": 0.0172,
+        "cv_pr_auc_mean": 0.5085,
+        "cv_pr_auc_std": 0.0444,
+        "cv_precision_mean": 0.2865,
+        "cv_precision_std": 0.0192,
+        "cv_recall_mean": 0.7071,
+        "cv_recall_std": 0.02,
+        "oof_tuned_precision": 0.5697,
+        "oof_tuned_recall": 0.4747,
+        "oof_tuned_f1": 0.5179
+      },
+      "optimal_threshold": 0.73,
+      "holdout_metrics_tuned": {
+        "threshold": 0.73,
+        "f1": 0.5287,
+        "precision": 0.6053,
+        "recall": 0.4694,
+        "specificity": 0.9728,
+        "balanced_accuracy": 0.7211,
+        "roc_auc": 0.8882,
+        "pr_auc": 0.533,
+        "brier_score": 0.1237,
+        "flagged_rate": 0.0633,
+        "confusion_matrix": {
+          "tn": 536,
+          "fp": 15,
+          "fn": 26,
+          "tp": 23
+        }
+      },
+      "holdout_metrics_default": {
+        "threshold": 0.5,
+        "f1": 0.4094,
+        "precision": 0.2869,
+        "recall": 0.7143,
+        "specificity": 0.8421,
+        "balanced_accuracy": 0.7782,
+        "roc_auc": 0.8882,
+        "pr_auc": 0.533,
+        "brier_score": 0.1237,
+        "flagged_rate": 0.2033,
+        "confusion_matrix": {
+          "tn": 464,
+          "fp": 87,
+          "fn": 14,
+          "tp": 35
+        }
+      }
+    },
+    {
+      "name": "Logistic Regression + DBSCAN",
+      "family": "LogisticRegression",
+      "uses_dbscan": true,
+      "is_champion": true,
+      "best_params": {
+        "clf__C": 0.05,
+        "clf__class_weight": "balanced",
+        "dbscan__eps": 2.35
+      },
+      "cv_metrics": {
+        "cv_f1_mean": 0.4217,
+        "cv_f1_std": 0.027,
+        "cv_roc_auc_mean": 0.8693,
+        "cv_roc_auc_std": 0.0164,
+        "cv_pr_auc_mean": 0.5123,
+        "cv_pr_auc_std": 0.0441,
+        "cv_precision_mean": 0.3048,
+        "cv_precision_std": 0.026,
+        "cv_recall_mean": 0.6868,
+        "cv_recall_std": 0.0208,
+        "oof_tuned_precision": 0.5376,
+        "oof_tuned_recall": 0.5051,
+        "oof_tuned_f1": 0.5208
+      },
+      "optimal_threshold": 0.69,
+      "holdout_metrics_tuned": {
+        "threshold": 0.69,
+        "f1": 0.5684,
+        "precision": 0.587,
+        "recall": 0.551,
+        "specificity": 0.9655,
+        "balanced_accuracy": 0.7583,
+        "roc_auc": 0.8874,
+        "pr_auc": 0.5321,
+        "brier_score": 0.1206,
+        "flagged_rate": 0.0767,
+        "confusion_matrix": {
+          "tn": 532,
+          "fp": 19,
+          "fn": 22,
+          "tp": 27
+        }
+      },
+      "holdout_metrics_default": {
+        "threshold": 0.5,
+        "f1": 0.4142,
+        "precision": 0.2917,
+        "recall": 0.7143,
+        "specificity": 0.8457,
+        "balanced_accuracy": 0.78,
+        "roc_auc": 0.8874,
+        "pr_auc": 0.5321,
+        "brier_score": 0.1206,
+        "flagged_rate": 0.2,
+        "confusion_matrix": {
+          "tn": 466,
+          "fp": 85,
+          "fn": 14,
+          "tp": 35
+        }
+      }
+    },
+    {
+      "name": "Decision Tree (Baseline)",
+      "family": "DecisionTree",
+      "uses_dbscan": false,
+      "is_champion": false,
+      "best_params": {
+        "clf__class_weight": null,
+        "clf__criterion": "entropy",
+        "clf__max_depth": 5,
+        "clf__min_samples_leaf": 30
+      },
+      "cv_metrics": {
+        "cv_f1_mean": 0.4293,
+        "cv_f1_std": 0.0788,
+        "cv_roc_auc_mean": 0.796,
+        "cv_roc_auc_std": 0.0316,
+        "cv_pr_auc_mean": 0.4133,
+        "cv_pr_auc_std": 0.0397,
+        "cv_precision_mean": 0.6698,
+        "cv_precision_std": 0.071,
+        "cv_recall_mean": 0.3227,
+        "cv_recall_std": 0.0814,
+        "oof_tuned_precision": 0.5448,
+        "oof_tuned_recall": 0.399,
+        "oof_tuned_f1": 0.4606
+      },
+      "optimal_threshold": 0.36,
+      "holdout_metrics_tuned": {
+        "threshold": 0.36,
+        "f1": 0.481,
+        "precision": 0.6333,
+        "recall": 0.3878,
+        "specificity": 0.98,
+        "balanced_accuracy": 0.6839,
+        "roc_auc": 0.8179,
+        "pr_auc": 0.4434,
+        "brier_score": 0.0577,
+        "flagged_rate": 0.05,
+        "confusion_matrix": {
+          "tn": 540,
+          "fp": 11,
+          "fn": 30,
+          "tp": 19
+        }
+      },
+      "holdout_metrics_default": {
+        "threshold": 0.5,
+        "f1": 0.3226,
+        "precision": 0.7692,
+        "recall": 0.2041,
+        "specificity": 0.9946,
+        "balanced_accuracy": 0.5993,
+        "roc_auc": 0.8179,
+        "pr_auc": 0.4434,
+        "brier_score": 0.0577,
+        "flagged_rate": 0.0217,
+        "confusion_matrix": {
+          "tn": 548,
+          "fp": 3,
+          "fn": 39,
+          "tp": 10
+        }
+      }
+    },
+    {
+      "name": "Decision Tree + DBSCAN",
+      "family": "DecisionTree",
+      "uses_dbscan": true,
+      "is_champion": false,
+      "best_params": {
+        "clf__class_weight": "balanced",
+        "clf__max_depth": 8,
+        "clf__min_samples_leaf": 30,
+        "dbscan__eps": 2.82
+      },
+      "cv_metrics": {
+        "cv_f1_mean": 0.3089,
+        "cv_f1_std": 0.0263,
+        "cv_roc_auc_mean": 0.7843,
+        "cv_roc_auc_std": 0.0308,
+        "cv_pr_auc_mean": 0.413,
+        "cv_pr_auc_std": 0.0363,
+        "cv_precision_mean": 0.2026,
+        "cv_precision_std": 0.0182,
+        "cv_recall_mean": 0.6571,
+        "cv_recall_std": 0.0844,
+        "oof_tuned_precision": 0.5971,
+        "oof_tuned_recall": 0.4192,
+        "oof_tuned_f1": 0.4926
+      },
+      "optimal_threshold": 0.87,
+      "holdout_metrics_tuned": {
+        "threshold": 0.87,
+        "f1": 0.5333,
+        "precision": 0.5854,
+        "recall": 0.4898,
+        "specificity": 0.9691,
+        "balanced_accuracy": 0.7295,
+        "roc_auc": 0.8161,
+        "pr_auc": 0.4941,
+        "brier_score": 0.1372,
+        "flagged_rate": 0.0683,
+        "confusion_matrix": {
+          "tn": 534,
+          "fp": 17,
+          "fn": 25,
+          "tp": 24
+        }
+      },
+      "holdout_metrics_default": {
+        "threshold": 0.5,
+        "f1": 0.3518,
+        "precision": 0.2333,
+        "recall": 0.7143,
+        "specificity": 0.7913,
+        "balanced_accuracy": 0.7528,
+        "roc_auc": 0.8161,
+        "pr_auc": 0.4941,
+        "brier_score": 0.1372,
+        "flagged_rate": 0.25,
+        "confusion_matrix": {
+          "tn": 436,
+          "fp": 115,
+          "fn": 14,
+          "tp": 35
+        }
+      }
+    }
+  ],
+  "top_feature_drivers": [
+    {
+      "feature": "num_late_payments",
+      "importance": 0.8944,
+      "signed_weight": 0.8944,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "loan_amount",
+      "importance": 0.7954,
+      "signed_weight": -0.7954,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "credit_utilization",
+      "importance": 0.6167,
+      "signed_weight": 0.6167,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "debt_to_income",
+      "importance": 0.5409,
+      "signed_weight": 0.5409,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "account_age_months",
+      "importance": 0.46,
+      "signed_weight": -0.46,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "employment_status_unemployed",
+      "importance": 0.3998,
+      "signed_weight": 0.3998,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "employment_status_full_time",
+      "importance": 0.3221,
+      "signed_weight": -0.3221,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "transaction_velocity_7d",
+      "importance": 0.3143,
+      "signed_weight": 0.3143,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "employment_status_self_employed",
+      "importance": 0.2293,
+      "signed_weight": -0.2293,
+      "direction": "decreases_risk"
+    },
+    {
+      "feature": "savings_balance",
+      "importance": 0.2114,
+      "signed_weight": 0.2114,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "employment_status_part_time",
+      "importance": 0.1482,
+      "signed_weight": 0.1482,
+      "direction": "increases_risk"
+    },
+    {
+      "feature": "home_ownership_mortgage",
+      "importance": 0.1114,
+      "signed_weight": -0.1114,
+      "direction": "decreases_risk"
+    }
+  ],
+  "artifacts": {
+    "model_bundle": "artifacts\\models\\champion_bundle.joblib",
+    "scored_csv": "artifacts\\sample_scored_output.csv",
+    "dashboard_html": "artifacts\\report\\risk_pipeline_report.html",
+    "plots": {
+      "roc_curves": "artifacts\\plots\\roc_curves.png",
+      "pr_curves": "artifacts\\plots\\pr_curves.png",
+      "threshold_tradeoff": "artifacts\\plots\\threshold_tradeoff.png",
+      "dbscan_and_confusion": "artifacts\\plots\\dbscan_k_distance_and_confusion.png"
+    }
+  }
+}

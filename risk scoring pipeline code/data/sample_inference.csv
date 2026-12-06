@@ -1,0 +1,4 @@
+annual_income,debt_to_income,credit_utilization,account_age_months,num_late_payments,transaction_velocity_7d,loan_amount,savings_balance,employment_status,home_ownership
+95000,0.14,0.18,84,0,3,12000,28000,full_time,own
+52000,0.48,0.62,22,2,9,26000,3200,part_time,rent
+38000,0.92,0.96,3,9,39,145000,150,unemployed,rent

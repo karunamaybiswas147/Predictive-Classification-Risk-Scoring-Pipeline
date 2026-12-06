@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictive Classification &amp; Risk Scoring Pipeline — Report</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      padding: 26px 28px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.95rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .section h2 { margin: 0 0 14px; font-size: 1.18rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    tr.champ-row { background: #eff6ff; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-champ { background: #dbeafe; color: #1e40af; }
+    .tier-Critical { background: #fee2e2; color: #991b1b; }
+    .tier-High { background: #ffedd5; color: #9a3412; }
+    .tier-Medium { background: #fef3c7; color: #92400e; }
+    .tier-Low { background: #dcfce7; color: #166534; }
+    .anom-yes { background: #f3e8ff; color: #6b21a8; }
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    .plot-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #ffffff;
+    }
+    .plot-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .live-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .live-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    select, input[type="range"] { padding: 6px 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Predictive Classification &amp; Risk Scoring Pipeline</h1>
+      <p>
+        End-to-End Tabular ML Benchmark: Logistic Regression, Decision Trees &amp; Inductive DBSCAN Anomaly Detection
+        &bull; Stratified 0.4217 CV F1 &bull; Holdout Imbalance 8.23% (11.1:1)
+      </p>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Champion Model</div>
+        <div class="kpi-value" style="font-size:1.15rem;">Logistic Regression + DBSCAN</div>
+        <div class="kpi-sub">Selected via Stratified CV</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Holdout F1-Score</div>
+        <div class="kpi-value">0.5684</div>
+        <div class="kpi-sub">At tuned tau* = 0.69</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Holdout AUC-ROC</div>
+        <div class="kpi-value">0.8874</div>
+        <div class="kpi-sub">Ranking separability</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Holdout PR-AUC</div>
+        <div class="kpi-value">0.5321</div>
+        <div class="kpi-sub">Baseline rate: 8.23%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Precision / Recall</div>
+        <div class="kpi-value">58.70% / 55.10%</div>
+        <div class="kpi-sub">TP=27, FP=19, FN=22</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">DBSCAN Anomalies (Test)</div>
+        <div class="kpi-value">21 / 600</div>
+        <div class="kpi-sub">Risk enrichment: 8.16x</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>1. Stratified Cross-Validation &amp; Holdout Model Leaderboard</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Model Pipeline</th>
+              <th>DBSCAN</th>
+              <th>CV F1 (Mean &plusmn; Std)</th>
+              <th>CV AUC-ROC</th>
+              <th>CV PR-AUC</th>
+              <th>Tuned tau*</th>
+              <th>Test F1</th>
+              <th>Test AUC-ROC</th>
+              <th>Test PR-AUC</th>
+              <th>Test Precision</th>
+              <th>Test Recall</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            
+            <tr class="">
+              <td><strong>Logistic Regression (Baseline)</strong> </td>
+              <td>No</td>
+              <td>0.4073 &plusmn; 0.0188</td>
+              <td>0.8686</td>
+              <td>0.5085</td>
+              <td>0.73</td>
+              <td><strong>0.5287</strong></td>
+              <td>0.8882</td>
+              <td>0.5330</td>
+              <td>0.6053</td>
+              <td>0.4694</td>
+            </tr>
+            
+            <tr class="champ-row">
+              <td><strong>Logistic Regression + DBSCAN</strong> <span class="badge badge-champ">Champion</span></td>
+              <td>Yes</td>
+              <td>0.4217 &plusmn; 0.0270</td>
+              <td>0.8693</td>
+              <td>0.5123</td>
+              <td>0.69</td>
+              <td><strong>0.5684</strong></td>
+              <td>0.8874</td>
+              <td>0.5321</td>
+              <td>0.5870</td>
+              <td>0.5510</td>
+            </tr>
+            
+            <tr class="">
+              <td><strong>Decision Tree (Baseline)</strong> </td>
+              <td>No</td>
+              <td>0.4293 &plusmn; 0.0788</td>
+              <td>0.7960</td>
+              <td>0.4133</td>
+              <td>0.36</td>
+              <td><strong>0.4810</strong></td>
+              <td>0.8179</td>
+              <td>0.4434</td>
+              <td>0.6333</td>
+              <td>0.3878</td>
+            </tr>
+            
+            <tr class="">
+              <td><strong>Decision Tree + DBSCAN</strong> </td>
+              <td>Yes</td>
+              <td>0.3089 &plusmn; 0.0263</td>
+              <td>0.7843</td>
+              <td>0.4130</td>
+              <td>0.87</td>
+              <td><strong>0.5333</strong></td>
+              <td>0.8161</td>
+              <td>0.4941</td>
+              <td>0.5854</td>
+              <td>0.4898</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Interactive Precision-Recall Threshold Explorer</h2>
+      <div class="controls-bar">
+        <label for="threshold-slider"><strong>Decision Threshold (&tau;):</strong></label>
+        <input id="threshold-slider" type="range" min="0.05" max="0.95" step="0.01" value="0.69" style="width:280px;" />
+        <span>Selected &tau; = <strong id="live-threshold">0.69</strong></span>
+      </div>
+      <div class="live-metrics">
+        <div class="live-box">
+          <div class="kpi-label">Precision</div>
+          <div class="kpi-value" style="font-size:1.25rem;" id="live-precision">-</div>
+        </div>
+        <div class="live-box">
+          <div class="kpi-label">Recall</div>
+          <div class="kpi-value" style="font-size:1.25rem;" id="live-recall">-</div>
+        </div>
+        <div class="live-box">
+          <div class="kpi-label">F1-Score</div>
+          <div class="kpi-value" style="font-size:1.25rem;" id="live-f1">-</div>
+        </div>
+        <div class="live-box">
+          <div class="kpi-label">Flagged Rate</div>
+          <div class="kpi-value" style="font-size:1.25rem;" id="live-flagged">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Diagnostic Evaluation Charts</h2>
+      <div class="plots-grid">
+        <div class="plot-card">
+          <img src="../plots/roc_curves.png" alt="ROC Curves" />
+        </div>
+        <div class="plot-card">
+          <img src="../plots/pr_curves.png" alt="Precision-Recall Curves" />
+        </div>
+        <div class="plot-card">
+          <img src="../plots/threshold_tradeoff.png" alt="Threshold Trade-off" />
+        </div>
+        <div class="plot-card">
+          <img src="../plots/dbscan_k_distance_and_confusion.png" alt="DBSCAN k-Distance and Confusion Matrix" />
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="section">
+        <h2>4. Top Feature Risk Drivers (LogisticRegression)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Importance</th>
+              <th>Weight</th>
+              <th>Direction</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td><code>num_late_payments</code></td>
+              <td>0.8944</td>
+              <td>0.8944</td>
+              <td>increases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>loan_amount</code></td>
+              <td>0.7954</td>
+              <td>-0.7954</td>
+              <td>decreases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>credit_utilization</code></td>
+              <td>0.6167</td>
+              <td>0.6167</td>
+              <td>increases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>debt_to_income</code></td>
+              <td>0.5409</td>
+              <td>0.5409</td>
+              <td>increases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>account_age_months</code></td>
+              <td>0.4600</td>
+              <td>-0.4600</td>
+              <td>decreases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>employment_status_unemployed</code></td>
+              <td>0.3998</td>
+              <td>0.3998</td>
+              <td>increases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>employment_status_full_time</code></td>
+              <td>0.3221</td>
+              <td>-0.3221</td>
+              <td>decreases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>transaction_velocity_7d</code></td>
+              <td>0.3143</td>
+              <td>0.3143</td>
+              <td>increases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>employment_status_self_employed</code></td>
+              <td>0.2293</td>
+              <td>-0.2293</td>
+              <td>decreases_risk</td>
+            </tr>
+            
+            <tr>
+              <td><code>savings_balance</code></td>
+              <td>0.2114</td>
+              <td>0.2114</td>
+              <td>increases_risk</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <h2>5. DBSCAN Sensitivity Sweep (Train Split)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>eps</th>
+              <th>min_samples</th>
+              <th>Clusters</th>
+              <th>Noise (%)</th>
+              <th>Silhouette</th>
+              <th>Risk in Noise</th>
+              <th>Enrichment</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td>1.80</td>
+              <td>6</td>
+              <td>2</td>
+              <td>168 (7.0%)</td>
+              <td>0.6618</td>
+              <td>44.0%</td>
+              <td>5.34x</td>
+            </tr>
+            
+            <tr>
+              <td>1.80</td>
+              <td>10</td>
+              <td>1</td>
+              <td>189 (7.9%)</td>
+              <td>N/A</td>
+              <td>41.3%</td>
+              <td>5.00x</td>
+            </tr>
+            
+            <tr>
+              <td>1.80</td>
+              <td>14</td>
+              <td>1</td>
+              <td>212 (8.8%)</td>
+              <td>N/A</td>
+              <td>37.7%</td>
+              <td>4.57x</td>
+            </tr>
+            
+            <tr>
+              <td>2.10</td>
+              <td>6</td>
+              <td>4</td>
+              <td>76 (3.2%)</td>
+              <td>0.6610</td>
+              <td>52.6%</td>
+              <td>6.38x</td>
+            </tr>
+            
+            <tr>
+              <td>2.10</td>
+              <td>10</td>
+              <td>2</td>
+              <td>116 (4.8%)</td>
+              <td>0.6662</td>
+              <td>52.6%</td>
+              <td>6.37x</td>
+            </tr>
+            
+            <tr>
+              <td>2.10</td>
+              <td>14</td>
+              <td>1</td>
+              <td>130 (5.4%)</td>
+              <td>N/A</td>
+              <td>54.6%</td>
+              <td>6.62x</td>
+            </tr>
+            
+            <tr>
+              <td>2.35</td>
+              <td>6</td>
+              <td>3</td>
+              <td>28 (1.2%)</td>
+              <td>0.6639</td>
+              <td>57.1%</td>
+              <td>6.93x</td>
+            </tr>
+            
+            <tr>
+              <td>2.35</td>
+              <td>10</td>
+              <td>3</td>
+              <td>49 (2.0%)</td>
+              <td>0.6602</td>
+              <td>61.2%</td>
+              <td>7.42x</td>
+            </tr>
+            
+            <tr>
+              <td>2.35</td>
+              <td>14</td>
+              <td>2</td>
+              <td>80 (3.3%)</td>
+              <td>0.6609</td>
+              <td>62.5%</td>
+              <td>7.58x</td>
+            </tr>
+            
+            <tr>
+              <td>2.70</td>
+              <td>6</td>
+              <td>2</td>
+              <td>4 (0.2%)</td>
+              <td>0.6794</td>
+              <td>0.0%</td>
+              <td>0.00x</td>
+            </tr>
+            
+            <tr>
+              <td>2.70</td>
+              <td>10</td>
+              <td>2</td>
+              <td>12 (0.5%)</td>
+              <td>0.6773</td>
+              <td>66.7%</td>
+              <td>8.08x</td>
+            </tr>
+            
+            <tr>
+              <td>2.70</td>
+              <td>14</td>
+              <td>2</td>
+              <td>19 (0.8%)</td>
+              <td>0.6759</td>
+              <td>68.4%</td>
+              <td>8.29x</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="section">
+      <h2>6. Scored Holdout Records &amp; Anomaly Alerts</h2>
+      <div class="controls-bar">
+        <label for="tier-filter"><strong>Risk Tier:</strong></label>
+        <select id="tier-filter">
+          <option value="All">All Tiers</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <label>
+          <input id="anomaly-only" type="checkbox" />
+          <strong>DBSCAN Anomalies Only</strong>
+        </label>
+        <span id="records-count" style="color:var(--muted); font-size:0.88rem;"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Income</th>
+              <th>DTI</th>
+              <th>Utilization</th>
+              <th>Late Pmts</th>
+              <th>Risk Prob</th>
+              <th>Risk Score (0-100)</th>
+              <th>Risk Tier</th>
+              <th>Pred / Actual</th>
+              <th>DBSCAN Anomaly</th>
+              <th>Norm Dist</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SWEEP = [{"threshold": 0.05, "precision": 0.0842, "recall": 1.0, "f1": 0.1553, "flagged_rate": 0.97}, {"threshold": 0.06, "precision": 0.0849, "recall": 1.0, "f1": 0.1565, "flagged_rate": 0.9617}, {"threshold": 0.07, "precision": 0.0864, "recall": 1.0, "f1": 0.1591, "flagged_rate": 0.945}, {"threshold": 0.08, "precision": 0.0884, "recall": 1.0, "f1": 0.1625, "flagged_rate": 0.9233}, {"threshold": 0.09, "precision": 0.0909, "recall": 1.0, "f1": 0.1667, "flagged_rate": 0.8983}, {"threshold": 0.1, "precision": 0.094, "recall": 1.0, "f1": 0.1719, "flagged_rate": 0.8683}, {"threshold": 0.11, "precision": 0.0968, "recall": 1.0, "f1": 0.1766, "flagged_rate": 0.8433}, {"threshold": 0.12, "precision": 0.1012, "recall": 1.0, "f1": 0.1839, "flagged_rate": 0.8067}, {"threshold": 0.13, "precision": 0.1049, "recall": 1.0, "f1": 0.1899, "flagged_rate": 0.7783}, {"threshold": 0.14, "precision": 0.1077, "recall": 1.0, "f1": 0.1944, "flagged_rate": 0.7583}, {"threshold": 0.15, "precision": 0.1109, "recall": 1.0, "f1": 0.1996, "flagged_rate": 0.7367}, {"threshold": 0.16, "precision": 0.1164, "recall": 1.0, "f1": 0.2085, "flagged_rate": 0.7017}, {"threshold": 0.17, "precision": 0.1216, "recall": 1.0, "f1": 0.2168, "flagged_rate": 0.6717}, {"threshold": 0.18, "precision": 0.1269, "recall": 1.0, "f1": 0.2253, "flagged_rate": 0.6433}, {"threshold": 0.19, "precision": 0.1307, "recall": 1.0, "f1": 0.2311, "flagged_rate": 0.625}, {"threshold": 0.2, "precision": 0.1346, "recall": 1.0, "f1": 0.2373, "flagged_rate": 0.6067}, {"threshold": 0.21, "precision": 0.1408, "recall": 1.0, "f1": 0.2469, "flagged_rate": 0.58}, {"threshold": 0.22, "precision": 0.1463, "recall": 1.0, "f1": 0.2552, "flagged_rate": 0.5583}, {"threshold": 0.23, "precision": 0.1505, "recall": 0.9796, "f1": 0.2609, "flagged_rate": 0.5317}, {"threshold": 0.24, "precision": 0.1548, "recall": 0.9796, "f1": 0.2674, "flagged_rate": 0.5167}, {"threshold": 0.25, "precision": 0.1567, "recall": 0.9592, "f1": 0.2693, "flagged_rate": 0.5}, {"threshold": 0.26, "precision": 0.161, "recall": 0.9592, "f1": 0.2757, "flagged_rate": 0.4867}, {"threshold": 0.27, "precision": 0.1655, "recall": 0.9388, "f1": 0.2813, "flagged_rate": 0.4633}, {"threshold": 0.28, "precision": 0.1667, "recall": 0.9184, "f1": 0.2821, "flagged_rate": 0.45}, {"threshold": 0.29, "precision": 0.1648, "recall": 0.8776, "f1": 0.2774, "flagged_rate": 0.435}, {"threshold": 0.3, "precision": 0.1706, "recall": 0.8776, "f1": 0.2857, "flagged_rate": 0.42}, {"threshold": 0.31, "precision": 0.1799, "recall": 0.8776, "f1": 0.2986, "flagged_rate": 0.3983}, {"threshold": 0.32, "precision": 0.1861, "recall": 0.8776, "f1": 0.3071, "flagged_rate": 0.385}, {"threshold": 0.33, "precision": 0.1918, "recall": 0.8571, "f1": 0.3134, "flagged_rate": 0.365}, {"threshold": 0.34, "precision": 0.1925, "recall": 0.8367, "f1": 0.313, "flagged_rate": 0.355}, {"threshold": 0.35, "precision": 0.1932, "recall": 0.8163, "f1": 0.3125, "flagged_rate": 0.345}, {"threshold": 0.36, "precision": 0.201, "recall": 0.8163, "f1": 0.3226, "flagged_rate": 0.3317}, {"threshold": 0.37, "precision": 0.2062, "recall": 0.8163, "f1": 0.3292, "flagged_rate": 0.3233}, {"threshold": 0.38, "precision": 0.2128, "recall": 0.8163, "f1": 0.3376, "flagged_rate": 0.3133}, {"threshold": 0.39, "precision": 0.2162, "recall": 0.8163, "f1": 0.3419, "flagged_rate": 0.3083}, {"threshold": 0.4, "precision": 0.226, "recall": 0.8163, "f1": 0.354, "flagged_rate": 0.295}, {"threshold": 0.41, "precision": 0.2312, "recall": 0.8163, "f1": 0.3604, "flagged_rate": 0.2883}, {"threshold": 0.42, "precision": 0.2317, "recall": 0.7755, "f1": 0.3568, "flagged_rate": 0.2733}, {"threshold": 0.43, "precision": 0.242, "recall": 0.7755, "f1": 0.3689, "flagged_rate": 0.2617}, {"threshold": 0.44, "precision": 0.2552, "recall": 0.7551, "f1": 0.3814, "flagged_rate": 0.2417}, {"threshold": 0.45, "precision": 0.2571, "recall": 0.7347, "f1": 0.381, "flagged_rate": 0.2333}, {"threshold": 0.46, "precision": 0.2667, "recall": 0.7347, "f1": 0.3913, "flagged_rate": 0.225}, {"threshold": 0.47, "precision": 0.2769, "recall": 0.7347, "f1": 0.4022, "flagged_rate": 0.2167}, {"threshold": 0.48, "precision": 0.2857, "recall": 0.7347, "f1": 0.4114, "flagged_rate": 0.21}, {"threshold": 0.49, "precision": 0.2869, "recall": 0.7143, "f1": 0.4094, "flagged_rate": 0.2033}, {"threshold": 0.5, "precision": 0.2917, "recall": 0.7143, "f1": 0.4142, "flagged_rate": 0.2}, {"threshold": 0.51, "precision": 0.3182, "recall": 0.7143, "f1": 0.4403, "flagged_rate": 0.1833}, {"threshold": 0.52, "precision": 0.3271, "recall": 0.7143, "f1": 0.4487, "flagged_rate": 0.1783}, {"threshold": 0.53, "precision": 0.3431, "recall": 0.7143, "f1": 0.4636, "flagged_rate": 0.17}, {"threshold": 0.54, "precision": 0.3505, "recall": 0.6939, "f1": 0.4658, "flagged_rate": 0.1617}, {"threshold": 0.55, "precision": 0.3696, "recall": 0.6939, "f1": 0.4823, "flagged_rate": 0.1533}, {"threshold": 0.56, "precision": 0.381, "recall": 0.6531, "f1": 0.4812, "flagged_rate": 0.14}, {"threshold": 0.57, "precision": 0.4, "recall": 0.6531, "f1": 0.4961, "flagged_rate": 0.1333}, {"threshold": 0.58, "precision": 0.4079, "recall": 0.6327, "f1": 0.496, "flagged_rate": 0.1267}, {"threshold": 0.59, "precision": 0.411, "recall": 0.6122, "f1": 0.4918, "flagged_rate": 0.1217}, {"threshold": 0.6, "precision": 0.4286, "recall": 0.6122, "f1": 0.5042, "flagged_rate": 0.1167}, {"threshold": 0.61, "precision": 0.4348, "recall": 0.6122, "f1": 0.5085, "flagged_rate": 0.115}, {"threshold": 0.62, "precision": 0.4412, "recall": 0.6122, "f1": 0.5128, "flagged_rate": 0.1133}, {"threshold": 0.63, "precision": 0.4615, "recall": 0.6122, "f1": 0.5263, "flagged_rate": 0.1083}, {"threshold": 0.64, "precision": 0.4762, "recall": 0.6122, "f1": 0.5357, "flagged_rate": 0.105}, {"threshold": 0.65, "precision": 0.5, "recall": 0.6122, "f1": 0.5505, "flagged_rate": 0.1}, {"threshold": 0.66, "precision": 0.5088, "recall": 0.5918, "f1": 0.5472, "flagged_rate": 0.095}, {"threshold": 0.67, "precision": 0.549, "recall": 0.5714, "f1": 0.56, "flagged_rate": 0.085}, {"threshold": 0.68, "precision": 0.5833, "recall": 0.5714, "f1": 0.5773, "flagged_rate": 0.08}, {"threshold": 0.69, "precision": 0.587, "recall": 0.551, "f1": 0.5684, "flagged_rate": 0.0767}, {"threshold": 0.7, "precision": 0.5778, "recall": 0.5306, "f1": 0.5532, "flagged_rate": 0.075}, {"threshold": 0.71, "precision": 0.5854, "recall": 0.4898, "f1": 0.5333, "flagged_rate": 0.0683}, {"threshold": 0.72, "precision": 0.6, "recall": 0.4898, "f1": 0.5393, "flagged_rate": 0.0667}, {"threshold": 0.73, "precision": 0.6216, "recall": 0.4694, "f1": 0.5349, "flagged_rate": 0.0617}, {"threshold": 0.74, "precision": 0.6571, "recall": 0.4694, "f1": 0.5476, "flagged_rate": 0.0583}, {"threshold": 0.75, "precision": 0.6571, "recall": 0.4694, "f1": 0.5476, "flagged_rate": 0.0583}, {"threshold": 0.76, "precision": 0.6765, "recall": 0.4694, "f1": 0.5542, "flagged_rate": 0.0567}, {"threshold": 0.77, "precision": 0.6765, "recall": 0.4694, "f1": 0.5542, "flagged_rate": 0.0567}, {"threshold": 0.78, "precision": 0.6765, "recall": 0.4694, "f1": 0.5542, "flagged_rate": 0.0567}, {"threshold": 0.79, "precision": 0.6765, "recall": 0.4694, "f1": 0.5542, "flagged_rate": 0.0567}, {"threshold": 0.8, "precision": 0.6667, "recall": 0.449, "f1": 0.5366, "flagged_rate": 0.055}, {"threshold": 0.81, "precision": 0.6897, "recall": 0.4082, "f1": 0.5128, "flagged_rate": 0.0483}, {"threshold": 0.82, "precision": 0.7143, "recall": 0.4082, "f1": 0.5195, "flagged_rate": 0.0467}, {"threshold": 0.83, "precision": 0.7407, "recall": 0.4082, "f1": 0.5263, "flagged_rate": 0.045}, {"threshold": 0.84, "precision": 0.7692, "recall": 0.4082, "f1": 0.5333, "flagged_rate": 0.0433}, {"threshold": 0.85, "precision": 0.75, "recall": 0.3673, "f1": 0.4932, "flagged_rate": 0.04}, {"threshold": 0.86, "precision": 0.75, "recall": 0.3673, "f1": 0.4932, "flagged_rate": 0.04}, {"threshold": 0.87, "precision": 0.75, "recall": 0.3673, "f1": 0.4932, "flagged_rate": 0.04}, {"threshold": 0.88, "precision": 0.75, "recall": 0.3673, "f1": 0.4932, "flagged_rate": 0.04}, {"threshold": 0.89, "precision": 0.75, "recall": 0.3673, "f1": 0.4932, "flagged_rate": 0.04}, {"threshold": 0.9, "precision": 0.7727, "recall": 0.3469, "f1": 0.4789, "flagged_rate": 0.0367}, {"threshold": 0.91, "precision": 0.7727, "recall": 0.3469, "f1": 0.4789, "flagged_rate": 0.0367}, {"threshold": 0.92, "precision": 0.7619, "recall": 0.3265, "f1": 0.4571, "flagged_rate": 0.035}, {"threshold": 0.93, "precision": 0.7619, "recall": 0.3265, "f1": 0.4571, "flagged_rate": 0.035}, {"threshold": 0.94, "precision": 0.7368, "recall": 0.2857, "f1": 0.4118, "flagged_rate": 0.0317}, {"threshold": 0.95, "precision": 0.7778, "recall": 0.2857, "f1": 0.4179, "flagged_rate": 0.03}];
+    const RECORDS = [{"id": 1, "annual_income": 134339.0, "debt_to_income": 0.897, "credit_utilization": 0.932, "num_late_payments": 12, "risk_probability": 0.9996, "risk_score": 99.96, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.0783}, {"id": 2, "annual_income": 162497.0, "debt_to_income": 0.821, "credit_utilization": 0.957, "num_late_payments": 12, "risk_probability": 0.9995, "risk_score": 99.95, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.2979}, {"id": 3, "annual_income": 58480.0, "debt_to_income": 0.768, "credit_utilization": 0.964, "num_late_payments": 12, "risk_probability": 0.9991, "risk_score": 99.91, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.1593}, {"id": 4, "annual_income": 84633.0, "debt_to_income": 0.978, "credit_utilization": 0.973, "num_late_payments": 11, "risk_probability": 0.9977, "risk_score": 99.77, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.1587}, {"id": 5, "annual_income": 216817.0, "debt_to_income": 0.782, "credit_utilization": 0.95, "num_late_payments": 13, "risk_probability": 0.9959, "risk_score": 99.59, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.8606}, {"id": 6, "annual_income": 203747.0, "debt_to_income": 0.879, "credit_utilization": 0.968, "num_late_payments": 12, "risk_probability": 0.9955, "risk_score": 99.55, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.1302}, {"id": 7, "annual_income": 12129.0, "debt_to_income": 0.936, "credit_utilization": 0.987, "num_late_payments": 7, "risk_probability": 0.9927, "risk_score": 99.27, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.1661}, {"id": 8, "annual_income": 32881.0, "debt_to_income": 0.795, "credit_utilization": 0.877, "num_late_payments": 11, "risk_probability": 0.9919, "risk_score": 99.19, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5202}, {"id": 9, "annual_income": 147348.0, "debt_to_income": 0.83, "credit_utilization": 0.926, "num_late_payments": 9, "risk_probability": 0.9885, "risk_score": 98.85, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.6221}, {"id": 10, "annual_income": 167420.0, "debt_to_income": 0.852, "credit_utilization": 0.946, "num_late_payments": 9, "risk_probability": 0.9854, "risk_score": 98.54, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.9733}, {"id": 11, "annual_income": 186837.0, "debt_to_income": 0.771, "credit_utilization": 0.864, "num_late_payments": 8, "risk_probability": 0.9582, "risk_score": 95.82, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.0946}, {"id": 12, "annual_income": 42893.0, "debt_to_income": 0.643, "credit_utilization": 0.544, "num_late_payments": 3, "risk_probability": 0.9363, "risk_score": 93.63, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5912}, {"id": 13, "annual_income": 277264.0, "debt_to_income": 0.728, "credit_utilization": 0.889, "num_late_payments": 7, "risk_probability": 0.9348, "risk_score": 93.48, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.1292}, {"id": 14, "annual_income": 166351.0, "debt_to_income": 0.953, "credit_utilization": 0.875, "num_late_payments": 5, "risk_probability": 0.8969, "risk_score": 89.69, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "Critical", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.8658}, {"id": 15, "annual_income": 191391.0, "debt_to_income": 0.868, "credit_utilization": 0.925, "num_late_payments": 6, "risk_probability": 0.8496, "risk_score": 84.96, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "Critical", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.3773}, {"id": 16, "annual_income": 19832.0, "debt_to_income": 0.432, "credit_utilization": 0.694, "num_late_payments": 1, "risk_probability": 0.8209, "risk_score": 82.09, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.476}, {"id": 17, "annual_income": 40194.0, "debt_to_income": 0.396, "credit_utilization": 0.43, "num_late_payments": 3, "risk_probability": 0.8136, "risk_score": 81.36, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4503}, {"id": 18, "annual_income": 67365.0, "debt_to_income": 0.235, "credit_utilization": 0.608, "num_late_payments": 4, "risk_probability": 0.809, "risk_score": 80.9, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5477}, {"id": 19, "annual_income": 32943.0, "debt_to_income": 0.238, "credit_utilization": 0.555, "num_late_payments": 2, "risk_probability": 0.8026, "risk_score": 80.26, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3755}, {"id": 20, "annual_income": 56107.0, "debt_to_income": 0.495, "credit_utilization": 0.463, "num_late_payments": 3, "risk_probability": 0.7261, "risk_score": 72.61, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3792}, {"id": 21, "annual_income": 88164.0, "debt_to_income": 0.299, "credit_utilization": 0.588, "num_late_payments": 0, "risk_probability": 0.7205, "risk_score": 72.05, "predicted_risk": 1, "actual_risk": 1, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5958}, {"id": 22, "annual_income": 62844.0, "debt_to_income": 0.216, "credit_utilization": 0.676, "num_late_payments": 3, "risk_probability": 0.7137, "risk_score": 71.37, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5839}, {"id": 23, "annual_income": 44935.0, "debt_to_income": 0.278, "credit_utilization": 0.551, "num_late_payments": 1, "risk_probability": 0.7038, "risk_score": 70.38, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.555}, {"id": 24, "annual_income": 31846.0, "debt_to_income": 0.339, "credit_utilization": 0.586, "num_late_payments": 1, "risk_probability": 0.7037, "risk_score": 70.37, "predicted_risk": 1, "actual_risk": 0, "risk_tier": "High", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5718}, {"id": 25, "annual_income": 47529.0, "debt_to_income": 0.506, "credit_utilization": 0.09, "num_late_payments": 1, "risk_probability": 0.5983, "risk_score": 59.83, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2601}, {"id": 26, "annual_income": 36351.0, "debt_to_income": 0.086, "credit_utilization": 0.556, "num_late_payments": 1, "risk_probability": 0.5498, "risk_score": 54.98, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4522}, {"id": 27, "annual_income": 37473.0, "debt_to_income": 0.449, "credit_utilization": 0.255, "num_late_payments": 2, "risk_probability": 0.5076, "risk_score": 50.76, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4616}, {"id": 28, "annual_income": 76651.0, "debt_to_income": 0.175, "credit_utilization": 0.534, "num_late_payments": 1, "risk_probability": 0.4652, "risk_score": 46.52, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5027}, {"id": 29, "annual_income": 55559.0, "debt_to_income": 0.371, "credit_utilization": 0.39, "num_late_payments": 1, "risk_probability": 0.4416, "risk_score": 44.16, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3748}, {"id": 30, "annual_income": 46283.0, "debt_to_income": 0.165, "credit_utilization": 0.611, "num_late_payments": 0, "risk_probability": 0.4218, "risk_score": 42.18, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3408}, {"id": 31, "annual_income": 183805.0, "debt_to_income": 0.612, "credit_utilization": 0.482, "num_late_payments": 0, "risk_probability": 0.374, "risk_score": 37.4, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": true, "dbscan_norm_distance": 1.0765}, {"id": 32, "annual_income": 37807.0, "debt_to_income": 0.557, "credit_utilization": 0.173, "num_late_payments": 2, "risk_probability": 0.3669, "risk_score": 36.69, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.1615}, {"id": 33, "annual_income": 76314.0, "debt_to_income": 0.19, "credit_utilization": 0.578, "num_late_payments": 3, "risk_probability": 0.3661, "risk_score": 36.61, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.9451}, {"id": 34, "annual_income": 75797.0, "debt_to_income": 0.418, "credit_utilization": 0.465, "num_late_payments": 1, "risk_probability": 0.3588, "risk_score": 35.88, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Medium", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4129}, {"id": 35, "annual_income": 51235.0, "debt_to_income": 0.285, "credit_utilization": 0.472, "num_late_payments": 1, "risk_probability": 0.3349, "risk_score": 33.49, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4255}, {"id": 36, "annual_income": 40711.0, "debt_to_income": 0.513, "credit_utilization": 0.26, "num_late_payments": 1, "risk_probability": 0.3207, "risk_score": 32.07, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2036}, {"id": 37, "annual_income": 79720.0, "debt_to_income": 0.122, "credit_utilization": 0.451, "num_late_payments": 1, "risk_probability": 0.2913, "risk_score": 29.13, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.33}, {"id": 38, "annual_income": 50828.0, "debt_to_income": 0.16, "credit_utilization": 0.456, "num_late_payments": 0, "risk_probability": 0.2894, "risk_score": 28.94, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3267}, {"id": 39, "annual_income": 26275.0, "debt_to_income": 0.042, "credit_utilization": 0.268, "num_late_payments": 0, "risk_probability": 0.2605, "risk_score": 26.05, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4454}, {"id": 40, "annual_income": 43809.0, "debt_to_income": 0.058, "credit_utilization": 0.136, "num_late_payments": 0, "risk_probability": 0.2567, "risk_score": 25.67, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5672}, {"id": 41, "annual_income": 100368.0, "debt_to_income": 0.247, "credit_utilization": 0.474, "num_late_payments": 0, "risk_probability": 0.2491, "risk_score": 24.91, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.5282}, {"id": 42, "annual_income": 61664.0, "debt_to_income": 0.199, "credit_utilization": 0.501, "num_late_payments": 1, "risk_probability": 0.2288, "risk_score": 22.88, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3359}, {"id": 43, "annual_income": 48822.0, "debt_to_income": 0.327, "credit_utilization": 0.27, "num_late_payments": 0, "risk_probability": 0.2283, "risk_score": 22.83, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2048}, {"id": 44, "annual_income": 49989.0, "debt_to_income": 0.214, "credit_utilization": 0.381, "num_late_payments": 0, "risk_probability": 0.2213, "risk_score": 22.13, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2161}, {"id": 45, "annual_income": 53453.0, "debt_to_income": 0.439, "credit_utilization": 0.269, "num_late_payments": 0, "risk_probability": 0.2195, "risk_score": 21.95, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2982}, {"id": 46, "annual_income": 96477.0, "debt_to_income": 0.293, "credit_utilization": 0.36, "num_late_payments": 0, "risk_probability": 0.2052, "risk_score": 20.52, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.458}, {"id": 47, "annual_income": 35091.0, "debt_to_income": 0.251, "credit_utilization": 0.201, "num_late_payments": 0, "risk_probability": 0.1905, "risk_score": 19.05, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2216}, {"id": 48, "annual_income": 80535.0, "debt_to_income": 0.261, "credit_utilization": 0.659, "num_late_payments": 0, "risk_probability": 0.189, "risk_score": 18.9, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3816}, {"id": 49, "annual_income": 60293.0, "debt_to_income": 0.284, "credit_utilization": 0.16, "num_late_payments": 2, "risk_probability": 0.181, "risk_score": 18.1, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3088}, {"id": 50, "annual_income": null, "debt_to_income": 0.358, "credit_utilization": 0.154, "num_late_payments": 0, "risk_probability": 0.1688, "risk_score": 16.88, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3179}, {"id": 51, "annual_income": 48396.0, "debt_to_income": 0.281, "credit_utilization": 0.214, "num_late_payments": 1, "risk_probability": 0.157, "risk_score": 15.7, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.1934}, {"id": 52, "annual_income": 70690.0, "debt_to_income": 0.206, "credit_utilization": 0.102, "num_late_payments": 2, "risk_probability": 0.1452, "risk_score": 14.52, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3793}, {"id": 53, "annual_income": 38482.0, "debt_to_income": 0.233, "credit_utilization": 0.337, "num_late_payments": 0, "risk_probability": 0.1356, "risk_score": 13.56, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3596}, {"id": 54, "annual_income": 71150.0, "debt_to_income": 0.263, "credit_utilization": 0.184, "num_late_payments": 1, "risk_probability": 0.1251, "risk_score": 12.51, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3532}, {"id": 55, "annual_income": null, "debt_to_income": 0.087, "credit_utilization": 0.098, "num_late_payments": 2, "risk_probability": 0.1074, "risk_score": 10.74, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.368}, {"id": 56, "annual_income": 88529.0, "debt_to_income": 0.212, "credit_utilization": 0.337, "num_late_payments": 0, "risk_probability": 0.0955, "risk_score": 9.55, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3173}, {"id": 57, "annual_income": 34659.0, "debt_to_income": 0.338, "credit_utilization": 0.095, "num_late_payments": 0, "risk_probability": 0.089, "risk_score": 8.9, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2814}, {"id": 58, "annual_income": 54829.0, "debt_to_income": 0.07, "credit_utilization": 0.497, "num_late_payments": 0, "risk_probability": 0.0875, "risk_score": 8.75, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.4443}, {"id": 59, "annual_income": 43610.0, "debt_to_income": 0.222, "credit_utilization": 0.074, "num_late_payments": 0, "risk_probability": 0.087, "risk_score": 8.7, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.3438}, {"id": 60, "annual_income": 53443.0, "debt_to_income": 0.096, "credit_utilization": 0.161, "num_late_payments": 0, "risk_probability": 0.067, "risk_score": 6.7, "predicted_risk": 0, "actual_risk": 0, "risk_tier": "Low", "dbscan_anomaly_flag": false, "dbscan_norm_distance": 0.2796}];
+
+    function updateThresholdMetrics(tauVal) {
+      const tau = parseFloat(tauVal);
+      document.getElementById("live-threshold").textContent = tau.toFixed(2);
+      let closest = SWEEP[0];
+      let minDiff = Math.abs(SWEEP[0].threshold - tau);
+      for (const row of SWEEP) {
+        const diff = Math.abs(row.threshold - tau);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closest = row;
+        }
+      }
+      document.getElementById("live-precision").textContent = (closest.precision * 100).toFixed(1) + "%";
+      document.getElementById("live-recall").textContent = (closest.recall * 100).toFixed(1) + "%";
+      document.getElementById("live-f1").textContent = closest.f1.toFixed(4);
+      document.getElementById("live-flagged").textContent = (closest.flagged_rate * 100).toFixed(1) + "%";
+    }
+
+    function renderPredictions() {
+      const tier = document.getElementById("tier-filter").value;
+      const anomOnly = document.getElementById("anomaly-only").checked;
+      const filtered = RECORDS.filter(r => {
+        if (tier !== "All" && r.risk_tier !== tier) return false;
+        if (anomOnly && !r.dbscan_anomaly_flag) return false;
+        return true;
+      });
+      document.getElementById("records-count").textContent = `Showing ${filtered.length} of ${RECORDS.length} preview records`;
+      const tbody = document.getElementById("predictions-body");
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.annual_income === null ? "N/A" : "$" + r.annual_income.toLocaleString()}</td>
+          <td>${r.debt_to_income === null ? "N/A" : r.debt_to_income.toFixed(3)}</td>
+          <td>${r.credit_utilization === null ? "N/A" : r.credit_utilization.toFixed(3)}</td>
+          <td>${r.num_late_payments === null ? "N/A" : r.num_late_payments}</td>
+          <td>${r.risk_probability.toFixed(4)}</td>
+          <td><strong>${r.risk_score.toFixed(1)}</strong></td>
+          <td><span class="badge tier-${r.risk_tier}">${r.risk_tier}</span></td>
+          <td>${r.predicted_risk} / ${r.actual_risk === null ? "-" : r.actual_risk}</td>
+          <td>${r.dbscan_anomaly_flag ? '<span class="badge anom-yes">Anomaly</span>' : 'Inlier'}</td>
+          <td>${r.dbscan_norm_distance.toFixed(2)}x</td>
+        </tr>
+      `).join("");
+    }
+
+    const slider = document.getElementById("threshold-slider");
+    slider.addEventListener("input", e => updateThresholdMetrics(e.target.value));
+    document.getElementById("tier-filter").addEventListener("change", renderPredictions);
+    document.getElementById("anomaly-only").addEventListener("change", renderPredictions);
+
+    updateThresholdMetrics(slider.value);
+    renderPredictions();
+  </script>
+</body>
+</html>

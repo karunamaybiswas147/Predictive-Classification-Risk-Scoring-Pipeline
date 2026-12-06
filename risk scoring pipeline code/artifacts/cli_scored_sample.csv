@@ -1,0 +1,4 @@
+annual_income,debt_to_income,credit_utilization,account_age_months,num_late_payments,transaction_velocity_7d,loan_amount,savings_balance,employment_status,home_ownership,risk_probability,risk_score,predicted_risk,risk_tier,dbscan_anomaly_flag,dbscan_norm_distance
+95000,0.14,0.18,84,0,3,12000,28000,full_time,own,0.0949,9.49,0,Low,False,0.4294
+52000,0.48,0.62,22,2,9,26000,3200,part_time,rent,0.8296,82.96,1,High,False,0.5265
+38000,0.92,0.96,3,9,39,145000,150,unemployed,rent,0.9962,99.62,1,Critical,False,0.3754
